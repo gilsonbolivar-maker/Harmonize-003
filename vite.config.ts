@@ -1,51 +1,31 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import { VitePWA } from 'vite-plugin-pwa';
-import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vite'
+import tailwind from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
-const paginas = process.env.GITHUB_PAGES === 'true';
-const base = paginas ? '/Harmonize-003/' : '/';
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {}
+const paginas = env.GITHUB_PAGES === 'true'
+const repo = env.GITHUB_REPOSITORY || ''
+const defaultPagesBase = repo.endsWith('/Harmonize-003') ? '/Harmonize-003/' : '/Harmonize-Teste/'
+const base = paginas ? (env.PAGES_BASE || defaultPagesBase) : './'
 
-export default defineConfig(() => {
-  return {
-    base,
-    plugins: [
-      react(),
-      tailwindcss(),
-      VitePWA({
-        registerType: 'autoUpdate',
-        includeAssets: ['face-feminina.jpg', 'icone-192.png', 'icone-512.png'],
-        manifest: {
-          name: 'Jimena Andrade — Harmonização Orofacial',
-          short_name: 'Jimena',
-          description: 'Agenda da clínica de harmonização orofacial da Jimena Andrade.',
-          lang: 'pt-BR',
-          start_url: base,
-          scope: base,
-          display: 'standalone',
-          background_color: '#F5EFE6',
-          theme_color: '#4A5D3A',
-          icons: [
-            { src: 'icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: 'icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-          ],
-        },
-        workbox: {
-          navigateFallback: 'index.html',
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff2}'],
-        },
-        devOptions: { enabled: false },
-      }),
-    ],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
+export default defineConfig({
+  base,
+  build: {
+    rollupOptions: {
+      output: { manualChunks: id => id.includes('/node_modules/@supabase/') ? 'supabase' : undefined }
+    }
+  },
+  plugins: [tailwind(), VitePWA({
+    registerType: 'autoUpdate',
+    workbox: {
+      navigateFallback: 'index.html',
+      globPatterns: ['**/*.{html,js,css,png,jpg,jpeg}']
     },
-    server: {
-      hmr: process.env.DISABLE_HMR !== 'true',
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
-    },
-  };
-});
+    manifest: {
+      name: 'Jimena Andrade — Harmonize', short_name: 'Harmonize', lang: 'pt-BR',
+      start_url: base, scope: base, display: 'standalone',
+      theme_color: '#4A5D3A', background_color: '#F5EFE6',
+      icons: [192, 512].map(size => ({src: `icone-${size}.png`, sizes: `${size}x${size}`, type: 'image/png'}))
+    }
+  })]
+})

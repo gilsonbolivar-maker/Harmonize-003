@@ -1,26 +1,14 @@
-import {StrictMode} from 'react';
-import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
-import './index.css';
-import { VERSAO } from './lib/config';
+import { createRoot } from 'react-dom/client'
+import App from './App'
+import './index.css'
 
-function Versao() {
-  return (
-    <div
-      style={{
-        position: 'fixed', right: 8, bottom: 8, zIndex: 9999, pointerEvents: 'none',
-        background: 'rgba(42,38,34,.82)', color: '#fff', fontSize: 12.5, fontWeight: 700,
-        padding: '4px 10px', borderRadius: 20,
-      }}
-    >
-      Versão {VERSAO}
-    </div>
-  );
+function medirViewport() {
+  const altura = window.visualViewport?.height ?? window.innerHeight
+  document.documentElement.style.setProperty('--vvh', `${Math.round(altura)}px`)
 }
+medirViewport()
+window.visualViewport?.addEventListener('resize', medirViewport)
+window.visualViewport?.addEventListener('scroll', medirViewport)
+window.addEventListener('resize', medirViewport)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-    <Versao />
-  </StrictMode>,
-);
+createRoot(document.getElementById('root')!).render(<App/>)

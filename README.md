@@ -1,32 +1,23 @@
-# Harmonize-003
+# Harmonize 2.1.0
 
-Agenda da clínica da Jimena Andrade. PWA em React/Vite, publicado no GitHub Pages.
+Cópia de teste publicada em https://gilsonbolivar-maker.github.io/Harmonize-Teste/. A Harmonize 003 em produção permanece inalterada.
 
-## Assistente de IA (desligado)
+PWA da clínica Dra. Jimena Andrade para agenda, prontuário, fotos, estoque, retornos e financeiro. A secretária usa a Agenda e cadastra pacientes ao marcar. A dentista acessa os demais módulos.
 
-O assistente não funciona na página estática do GitHub Pages, então ele fica escondido. O código continua no repositório.
+## Rodar localmente
 
-A flag está em `src/lib/config.ts`:
-
-```ts
-export const IA_ATIVA = false;
+```sh
+npm install
+npm run dev
+npm run build
 ```
 
-Com `false`, somem da interface (computador e celular, para a Jimena e para a secretária):
+A configuração está em [src/lib/config.ts](src/lib/config.ts), com a URL e a chave publicável do projeto da 003. Para apontar para outro ambiente, defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` antes de iniciar ou compilar. A distribuição usa caminhos relativos.
 
-- o item **Assistente** (Pós-cuidado) do menu
-- a tela de orientações e protocolo (`src/components/AiAssistantModule.tsx`)
-- o cartão **Auditar com IA** na anamnese do paciente
+## Banco de dados
 
-### Como religar
+Revise [001_harmonize.sql](supabase/migrations/001_harmonize.sql) e as políticas RLS existentes antes de aplicar manualmente a migração. O login usa Supabase Auth e a tabela `clinica_equipe`.
 
-1. Em `src/lib/config.ts`, mude para `export const IA_ATIVA = true`.
-2. Publique de novo. O workflow `.github/workflows/pages.yml` roda `npm run build:pages` no push da `main`.
+Antes da migração, a operação usa o esquema da 003. Termos e evoluções básicas são gravados no prontuário e continuam visíveis após a migração. A migração habilita a agenda transacional, vínculos de retorno, lotes e rastreabilidade, mapa por sessão, retornos automáticos, pacotes, detalhes de pagamento, configurações persistentes e auditoria de anonimização.
 
-Não precisa descomentar nada. O menu volta em `src/App.tsx` e a auditoria em `src/components/PatientsModule.tsx`. As rotas em `server.ts` (`/api/ai/post-care`, `/api/ai/protocol-suggestion`, `/api/ai/anamnesis-risk`) ficaram como estavam: no GitHub Pages elas não rodam, então a IA só responde com esse servidor no ar.
-
-O service worker (vite-plugin-pwa, `registerType: 'autoUpdate'`) não tem um número de versão manual. O cache usa o hash de cada arquivo. Uma publicação nova troca o hash e o app instalado atualiza sozinho.
-
-## Versão
-
-O número da versão fica em `src/lib/config.ts` (`VERSAO`) e aparece no canto inferior direito de todas as telas. Suba o número a cada entrega.
+Sem conexão, o app usa o cache da agenda e dos cadastros básicos e reenvia as ações pendentes quando a conexão volta. Fotos e assinaturas aguardam conexão para serem gravadas.
